@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- Revision 1: scripts load in dependency order as classic scripts, so the
+     page also runs from file:// without a server or a build step. -->
+<!-- Revision 2: the canvas aria-label describes the game for assistive tech;
+     all visible UI, including controls, is drawn on the canvas itself. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VOLT vs ANVIL — Neon Rooftop Duel</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="cabinet">
+    <div class="marquee"><span>VOLT // ANVIL</span><span>NEON ROOFTOP DUEL</span></div>
+    <div class="screen">
+      <canvas id="game" width="1280" height="480" aria-label="Volt versus Anvil: a two-player neon rooftop fighting game"></canvas>
+    </div>
+    <p class="footer">P1 A/D move · W jump · S block · F/G/H/R/T/Y moves &nbsp;|&nbsp; P2 arrows + 1/2/3/4/5/6 &nbsp;|&nbsp; P toggles AI · ENTER rematch</p>
+  </main>
+  <script src="./src/stage.js"></script>
+  <script src="./src/moves.js"></script>
+  <script src="./src/fighter.js"></script>
+  <script src="./src/effects.js"></script>
+  <script src="./src/audio.js"></script>
+  <script src="./src/input.js"></script>
+  <script src="./src/ai.js"></script>
+  <script src="./src/combat.js"></script>
+  <script src="./src/hud.js"></script>
+  <script src="./src/shots.js"></script>
+  <script src="./src/main.js"></script>
+</body>
+</html>
