@@ -3,6 +3,10 @@
 // health bars draining toward the center of the screen.
 // Revision 2: move-name popups rise and fade from the contact point, and the
 // round intro, K.O. and winner banners are drawn in the same HUD pass.
+// REV-1: character names and the timer grow slightly so the HUD stays
+// readable when the capture is downscaled to about 700px wide.
+// REV-2: control legends are enlarged without moving their panels; the dark
+// outline in label() is kept for contrast over the bright stage.
 (function (NS) {
   'use strict';
 
@@ -64,8 +68,8 @@
     ctx.lineWidth = 2;
     ctx.strokeRect(x, 414, 452, 60);
     ctx.restore();
-    label(ctx, fighterId === 'volt' ? 'P1  A/D MOVE  W JUMP  S BLOCK' : 'P2  ←/→ MOVE  ↑ JUMP  ↓ BLOCK', x + 12, 432, 16, color, 'left');
-    label(ctx, moveKeys, x + 12, 458, 15, P.white, 'left', 800);
+    label(ctx, fighterId === 'volt' ? 'P1  A/D MOVE  W JUMP  S BLOCK' : 'P2  ←/→ MOVE  ↑ JUMP  ↓ BLOCK', x + 12, 432, 17, color, 'left');
+    label(ctx, moveKeys, x + 12, 458, 16, P.white, 'left', 800);
   }
 
   function renderHud(ctx, state) {
@@ -73,8 +77,8 @@
     const b = state.fighters[1];
     const seconds = Math.max(0, Math.ceil(state.timer / 60));
 
-    label(ctx, a.name, 40, 26, 24, P.cyan, 'left');
-    label(ctx, b.name, 1240, 26, 24, P.magenta, 'right');
+    label(ctx, a.name, 40, 26, 27, P.cyan, 'left');
+    label(ctx, b.name, 1240, 26, 27, P.magenta, 'right');
     bar(ctx, 40, 42, 500, 26, a.hp / 100, a.hp < 28 && state.tick % 24 < 12 ? P.white : P.cyan, false);
     bar(ctx, 740, 42, 500, 26, b.hp / 100, b.hp < 28 && state.tick % 24 < 12 ? P.white : P.magenta, true);
     label(ctx, String(Math.ceil(a.hp)), 552, 55, 20, P.white, 'right');
@@ -92,7 +96,7 @@
     ctx.lineWidth = 2;
     ctx.strokeRect(578, 16, 124, 76);
     label(ctx, 'ROUND ' + state.round, 640, 30, 14, P.white, 'center', 800);
-    label(ctx, String(seconds).padStart(2, '0'), 640, 64, 40, seconds <= 10 ? P.magenta : P.amber, 'center');
+    label(ctx, String(seconds).padStart(2, '0'), 640, 64, 44, seconds <= 10 ? P.magenta : P.amber, 'center');
 
     controlsPanel(ctx, 24, 'volt', P.cyan);
     controlsPanel(ctx, 804, 'anvil', P.magenta);

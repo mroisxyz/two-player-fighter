@@ -3,6 +3,10 @@
 // the display refresh rate, while rendering every animation frame.
 // Revision 2: __shotReady flips after the first painted frame and __game is
 // exposed read-only for capture debugging; neither affects normal play.
+// REV-1: a 1.28x camera is applied only outside the title phase; its center X
+// follows the fighter midpoint clamped to 500..780 so no stage edge shows.
+// REV-2: the camera save wraps only the world render; HUD and screen effects
+// are drawn afterwards in untouched logical 1280x480 coordinates.
 (function (NS) {
   'use strict';
 
@@ -40,6 +44,15 @@
 
   function render() {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const zoomed = state.phase !== 'title';
+    if (zoomed) {
+      const midpoint = (state.fighters[0].x + state.fighters[1].x) / 2;
+      const centerX = Math.max(500, Math.min(780, midpoint));
+      ctx.save();
+      ctx.translate(640, 240);
+      ctx.scale(1.28, 1.28);
+      ctx.translate(-centerX, -292.5);
+    }
     NS.renderStage(ctx, state);
     ctx.save();
     if (state.shake > 0) {
@@ -53,6 +66,7 @@
     NS.renderWorldEffects(ctx, state);
     NS.renderRain(ctx, state);
     ctx.restore();
+    if (zoomed) ctx.restore();
     NS.renderHud(ctx, state);
     NS.renderScreenEffects(ctx, state);
   }

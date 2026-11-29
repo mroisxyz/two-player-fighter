@@ -3,6 +3,10 @@
 // the seeded RNG, which keeps replays and staged shots identical.
 // Revision 2: contact effects use additive compositing and a contact flash,
 // while the full-screen tint is reserved for specials and the K.O. freeze.
+// REV-1: the contact ring expands faster and is stroked thicker so the
+// shockwave remains legible in a single captured frame.
+// REV-2: full-screen tints and the K.O. freeze wash are reduced so action
+// silhouettes stay visible in the special and KO stills.
 (function (NS) {
   'use strict';
 
@@ -30,7 +34,7 @@
         color: i % 4 === 0 ? P.amber : color, gravity: 0.32,
       });
     }
-    effects.flashes.push({ x: x, y: y, r: 14, grow: 4 + power * 0.06, life: 13, maxLife: 13, color: P.white, ring: true });
+    effects.flashes.push({ x: x, y: y, r: 14, grow: 5 + power * 0.08, life: 13, maxLife: 13, color: P.white, ring: true });
   }
 
   function emitBlockSparks(effects, x, y, color) {
@@ -128,7 +132,7 @@
       ctx.globalAlpha = a * (f.ring ? 0.85 : 0.55);
       ctx.strokeStyle = f.color;
       ctx.fillStyle = f.color;
-      ctx.lineWidth = f.ring ? 4 : 0;
+      ctx.lineWidth = f.ring ? 6 : 0;
       if (f.ring) {
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
@@ -151,18 +155,18 @@
     const e = state.effects;
     if (e.screenFlash > 0) {
       ctx.save();
-      ctx.globalAlpha = Math.min(0.5, e.screenFlash / 18);
+      ctx.globalAlpha = Math.min(0.26, e.screenFlash / 18);
       ctx.fillStyle = e.screenColor;
       ctx.fillRect(0, 0, NS.WIDTH, NS.HEIGHT);
       ctx.restore();
     }
     if (state.freeze > 0 && state.phase === 'ko') {
       ctx.save();
-      ctx.globalAlpha = 0.14;
+      ctx.globalAlpha = 0.07;
       ctx.fillStyle = P.white;
       ctx.fillRect(0, 0, NS.WIDTH, NS.HEIGHT);
       ctx.strokeStyle = P.amber;
-      ctx.lineWidth = 8;
+      ctx.lineWidth = 5;
       ctx.strokeRect(4, 4, NS.WIDTH - 8, NS.HEIGHT - 8);
       ctx.restore();
     }
