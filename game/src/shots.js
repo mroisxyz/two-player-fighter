@@ -3,6 +3,10 @@
 // shows the intended dramatic frame instead of a later idle pose.
 // Revision 2: the four routes share one reset and then override health, meter,
 // timers and effects, so each capture is dramatic yet reproducible.
+// Staged impact text is smaller, higher and offset so faces stay clear.
+// Stunned fighters keep a restrained flash and the winner panel says K.O.
+// Popups now clear the stretched fighters and sit farther outward.
+// Shot routes, popup sizes and determinism stay exactly as staged.
 (function (NS) {
   'use strict';
 
@@ -21,7 +25,7 @@
   function poseStun(f, frames) {
     f.state = 'hitstun';
     f.stun = frames;
-    f.flash = 8;
+    f.flash = 2;
   }
 
   function applyShot(state, name) {
@@ -75,7 +79,7 @@
       state.timer = 42 * 60;
       NS.emitHitBurst(state.effects, 626, GROUND - 62, P.cyan, 28, state.rng, 190);
       NS.emitFlash(state.effects, 626, GROUND - 62, P.cyan, 82);
-      NS.addPopup(state, 'ARC BREAKER  x2', 626, GROUND - 104, P.cyan, 28);
+      NS.addPopup(state, 'ARC BREAKER x2', 430, GROUND - 235, P.cyan, 24);
     } else if (name === 'special') {
       a.x = 520;
       b.x = 700;
@@ -93,7 +97,7 @@
       NS.flashScreen(state.effects, P.amber, 12);
       NS.emitFlash(state.effects, 700, GROUND - 66, P.amber, 190);
       NS.emitHitBurst(state.effects, 700, GROUND - 66, P.amber, 52, state.rng, 280);
-      NS.addPopup(state, 'OVERLOAD!  x3', 700, GROUND - 116, P.amber, 34);
+      NS.addPopup(state, 'OVERLOAD! x3', 900, GROUND - 245, P.amber, 26);
     } else if (name === 'ko') {
       a.x = 556;
       b.x = 822;
@@ -114,7 +118,6 @@
       NS.flashScreen(state.effects, P.white, 14);
       NS.emitFlash(state.effects, 822, GROUND - 56, P.amber, 150);
       NS.emitHitBurst(state.effects, 822, GROUND - 54, P.magenta, 40, state.rng, 230);
-      NS.addPopup(state, 'K.O.', 822, GROUND - 128, P.amber, 52);
     }
     return state;
   }

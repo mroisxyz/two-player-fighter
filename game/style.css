@@ -1,4 +1,6 @@
 /* style.css — a dark arcade cabinet around a fixed 1280x480 canvas. */
+/* Bare mode strips chrome and pins the canvas to its exact pixel size. */
+/* The player cabinet layout stays exactly as it was. */
 /* Revision 1: the canvas keeps a fixed 1280x480 backing store and scales by
    CSS, so HUD text stays proportional at any window width. */
 /* Revision 2: no fonts, images or styles are fetched remotely; the page is a
@@ -74,4 +76,31 @@ canvas {
   font-size: clamp(11px, 1.25vw, 15px);
   line-height: 1.5;
   text-align: center;
+}
+
+/* Screen-capture mode: exact-size canvas, no cabinet chrome and no CSS scaling. */
+.bare .marquee, .bare .footer { display: none; }
+
+body.bare {
+  padding: 0;
+  overflow: hidden;
+  place-items: start;
+}
+
+body.bare .cabinet { width: 1280px; }
+
+body.bare .screen {
+  width: 1280px;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+body.bare canvas {
+  width: 1280px;
+  height: 480px;
+  aspect-ratio: auto;
+  border-radius: 0;
 }

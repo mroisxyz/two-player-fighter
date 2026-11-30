@@ -3,6 +3,8 @@
 // so a given seed always paints exactly the same rooftop.
 // Revision 2: rain is drawn after the fighters so the foreground layer reads
 // clearly while the skyline and floor stay behind the action.
+// Haze, railing and one edge light add depth without touching seeded layout.
+// Fixed geometry keeps the new detail free of extra random draws.
 (function (NS) {
   'use strict';
 
@@ -142,6 +144,15 @@
     }
     ctx.globalAlpha = 1;
 
+    // A thin haze band settles between the skyline and the rooftop deck.
+    const haze = ctx.createLinearGradient(0, GROUND - 66, 0, GROUND + 4);
+    haze.addColorStop(0, 'rgba(53,242,255,0)');
+    haze.addColorStop(0.5, 'rgba(53,242,255,0.10)');
+    haze.addColorStop(0.78, 'rgba(255,61,129,0.07)');
+    haze.addColorStop(1, 'rgba(255,61,129,0)');
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, GROUND - 66, WIDTH, 70);
+
     // Rooftop billboard and antenna mast.
     ctx.fillStyle = '#0b1029';
     ctx.fillRect(92, 196, 158, 74);
@@ -203,6 +214,39 @@
       ctx.fill();
       ctx.globalAlpha = 1;
     }
+
+    // Foreground service railing, slack cables and one neon edge light.
+    ctx.save();
+    ctx.strokeStyle = 'rgba(10,16,41,0.92)';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(0, 446);
+    ctx.lineTo(WIDTH, 446);
+    ctx.moveTo(0, 472);
+    ctx.lineTo(WIDTH, 472);
+    for (let px = 24; px < WIDTH; px += 96) {
+      ctx.moveTo(px, 438);
+      ctx.lineTo(px, HEIGHT);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(53,242,255,0.24)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let px = 24; px + 192 < WIDTH; px += 192) {
+      ctx.moveTo(px, 452);
+      ctx.quadraticCurveTo(px + 96, 474, px + 192, 452);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = PALETTE.amber;
+    ctx.globalAlpha = 0.5;
+    ctx.shadowColor = PALETTE.amber;
+    ctx.shadowBlur = 12;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 440);
+    ctx.lineTo(WIDTH, 440);
+    ctx.stroke();
+    ctx.restore();
   }
 
   function renderRain(ctx, state) {

@@ -3,6 +3,8 @@
 // which keeps the two silhouettes animated by the same state machine.
 // Revision 2: the courier and the machine share hitstun, blockstun, jump and
 // dash frames but never share a silhouette or a move name.
+// Hit flashes now read as a soft glow that hugs each fighter's silhouette.
+// Additive fill and a thin outline replace the old solid white rectangle.
 (function (NS) {
   'use strict';
 
@@ -325,10 +327,28 @@
     else drawAnvil(ctx, f, pose, tick);
     ctx.shadowBlur = 0;
     if (f.flash > 0) {
-      ctx.globalAlpha = Math.min(0.7, f.flash / 8) * (alpha === undefined ? 1 : alpha);
-      ctx.fillStyle = P.white;
-      if (f.id === 'volt') ctx.fillRect(-20, -142, 44, 142);
-      else ctx.fillRect(-50, -118, 100, 118);
+      const flashAlpha = alpha === undefined ? 1 : alpha;
+      const rx = f.id === 'volt' ? 34 : 50;
+      const ry = f.id === 'volt' ? 76 : 64;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = Math.min(0.45, f.flash / 8) * flashAlpha;
+      const glow = ctx.createRadialGradient(0, -70, 6, 0, -70, ry + 8);
+      glow.addColorStop(0, P.white);
+      glow.addColorStop(0.55, 'rgba(238,244,255,0.35)');
+      glow.addColorStop(1, 'rgba(238,244,255,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.ellipse(0, -70, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = Math.min(0.55, f.flash / 8) * flashAlpha;
+      ctx.strokeStyle = P.white;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, -70, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
     }
     ctx.restore();
   }

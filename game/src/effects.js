@@ -7,6 +7,8 @@
 // shockwave remains legible in a single captured frame.
 // REV-2: full-screen tints and the K.O. freeze wash are reduced so action
 // silhouettes stay visible in the special and KO stills.
+// Full-screen washes are gentler while contact flashes keep their punch.
+// Impact radii grow a little so hero moments still bloom on camera.
 (function (NS) {
   'use strict';
 
@@ -56,7 +58,7 @@
   }
 
   function emitFlash(effects, x, y, color, size) {
-    effects.flashes.push({ x: x, y: y, r: 8, grow: size / 8, life: 20, maxLife: 20, color: color, ring: false });
+    effects.flashes.push({ x: x, y: y, r: 10, grow: size / 7, life: 20, maxLife: 20, color: color, ring: false });
   }
 
   function emitAfterimage(effects, fighter) {
@@ -155,7 +157,7 @@
     const e = state.effects;
     if (e.screenFlash > 0) {
       ctx.save();
-      ctx.globalAlpha = Math.min(0.26, e.screenFlash / 18);
+      ctx.globalAlpha = Math.min(0.10, e.screenFlash / 18);
       ctx.fillStyle = e.screenColor;
       ctx.fillRect(0, 0, NS.WIDTH, NS.HEIGHT);
       ctx.restore();

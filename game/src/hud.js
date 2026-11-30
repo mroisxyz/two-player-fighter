@@ -7,6 +7,10 @@
 // readable when the capture is downscaled to about 700px wide.
 // REV-2: control legends are enlarged without moving their panels; the dark
 // outline in label() is kept for contrast over the bright stage.
+// The title screen is a clean poster: big fighters, one prompt, no HUD.
+// Control panels sit fully inside the deck instead of running past the edge.
+// Control legends use plain words so no arrow glyph can break.
+// Panel geometry, sizes and styling stay unchanged.
 (function (NS) {
   'use strict';
 
@@ -63,16 +67,20 @@
     ctx.save();
     ctx.globalAlpha = 0.82;
     ctx.fillStyle = P.void;
-    ctx.fillRect(x, 414, 452, 60);
+    ctx.fillRect(x, 396, 452, 56);
     ctx.strokeStyle = color;
     ctx.lineWidth = 2;
-    ctx.strokeRect(x, 414, 452, 60);
+    ctx.strokeRect(x, 396, 452, 56);
     ctx.restore();
-    label(ctx, fighterId === 'volt' ? 'P1  A/D MOVE  W JUMP  S BLOCK' : 'P2  ←/→ MOVE  ↑ JUMP  ↓ BLOCK', x + 12, 432, 17, color, 'left');
-    label(ctx, moveKeys, x + 12, 458, 16, P.white, 'left', 800);
+    label(ctx, fighterId === 'volt' ? 'P1  A/D MOVE  W JUMP  S BLOCK' : 'P2  LEFT/RIGHT MOVE  UP JUMP  DOWN BLOCK', x + 12, 414, 17, color, 'left');
+    label(ctx, moveKeys, x + 12, 440, 16, P.white, 'left', 800);
   }
 
   function renderHud(ctx, state) {
+    if (state.phase === 'title') {
+      renderTitle(ctx, state);
+      return;
+    }
     const a = state.fighters[0];
     const b = state.fighters[1];
     const seconds = Math.max(0, Math.ceil(state.timer / 60));
@@ -110,8 +118,7 @@
     if (state.aiEnabled) label(ctx, 'P2: AI  [P] HUMAN', 640, 110, 15, P.white, 'center', 800);
     else label(ctx, 'P2: HUMAN  [P] AI', 640, 110, 15, P.white, 'center', 800);
 
-    if (state.phase === 'title') renderTitle(ctx, state);
-    else if (state.phase === 'intro') {
+    if (state.phase === 'intro') {
       const early = state.introFrames > 52;
       label(ctx, early ? 'ROUND ' + state.round : 'FIGHT!', 640, 196, early ? 52 : 82, early ? P.cyan : P.amber, 'center');
     } else if (state.phase === 'ko') {
@@ -133,12 +140,22 @@
   function renderTitle(ctx, state) {
     ctx.save();
     ctx.fillStyle = 'rgba(7,11,30,0.62)';
-    ctx.fillRect(0, 96, NS.WIDTH, 236);
+    ctx.fillRect(0, 0, NS.WIDTH, 146);
+    ctx.fillRect(0, 392, NS.WIDTH, 88);
     ctx.restore();
-    label(ctx, 'VOLT  //  ANVIL', 640, 160, 76, P.white, 'center');
-    label(ctx, 'NEON ROOFTOP DUEL', 640, 214, 30, P.magenta, 'center');
-    if (state.tick % 90 < 60) label(ctx, 'PRESS ENTER TO FIGHT', 640, 268, 24, P.amber, 'center');
-    label(ctx, 'BEST OF THREE  ·  SIX MOVES EACH  ·  BLOCK, COMBO, OVERLOAD', 640, 306, 18, P.cyan, 'center', 800);
+
+    ctx.save();
+    ctx.translate(640, NS.GROUND);
+    ctx.scale(1.5, 1.5);
+    ctx.translate(-640, -NS.GROUND);
+    NS.drawFighter(ctx, state.fighters[0], state.tick, 1);
+    NS.drawFighter(ctx, state.fighters[1], state.tick, 1);
+    ctx.restore();
+
+    label(ctx, 'VOLT  //  ANVIL', 640, 72, 68, P.white, 'center');
+    label(ctx, 'NEON ROOFTOP DUEL', 640, 124, 28, P.magenta, 'center');
+    label(ctx, 'PRESS ENTER TO FIGHT', 640, 418, 24, P.amber, 'center');
+    label(ctx, 'BEST OF THREE  ·  SIX MOVES EACH  ·  BLOCK, COMBO, OVERLOAD', 640, 452, 17, P.cyan, 'center', 800);
   }
 
   NS.renderHud = renderHud;

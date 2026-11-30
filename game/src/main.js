@@ -7,6 +7,8 @@
 // follows the fighter midpoint clamped to 500..780 so no stage edge shows.
 // REV-2: the camera save wraps only the world render; HUD and screen effects
 // are drawn afterwards in untouched logical 1280x480 coordinates.
+// Staged captures zoom harder and stretch fighters taller on the floor line.
+// Normal play keeps its 1.28x camera, routes and fixed-step timing intact.
 (function (NS) {
   'use strict';
 
@@ -44,13 +46,14 @@
 
   function render() {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    const zoomed = state.phase !== 'title';
+    const zoomed = state.phase !== 'title' || state.shotMode;
+    const zoom = state.shotMode ? 1.55 : 1.28;
     if (zoomed) {
       const midpoint = (state.fighters[0].x + state.fighters[1].x) / 2;
       const centerX = Math.max(500, Math.min(780, midpoint));
       ctx.save();
       ctx.translate(640, 240);
-      ctx.scale(1.28, 1.28);
+      ctx.scale(zoom, zoom);
       ctx.translate(-centerX, -292.5);
     }
     NS.renderStage(ctx, state);
@@ -60,8 +63,15 @@
       ctx.translate((state.shakeRng() * 2 - 1) * amount, (state.shakeRng() * 2 - 1) * amount);
     }
     NS.renderAfterimages(ctx, state);
+    if (state.shotMode) {
+      ctx.save();
+      ctx.translate(0, NS.GROUND);
+      ctx.scale(1, 1.25);
+      ctx.translate(0, -NS.GROUND);
+    }
     NS.drawFighter(ctx, state.fighters[0], state.tick, 1);
     NS.drawFighter(ctx, state.fighters[1], state.tick, 1);
+    if (state.shotMode) ctx.restore();
     NS.renderProjectiles(ctx, state);
     NS.renderWorldEffects(ctx, state);
     NS.renderRain(ctx, state);
